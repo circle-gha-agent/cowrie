@@ -1,23 +1,16 @@
 ---
 name: Tox
 
-on:  # yamllint disable-line rule:truthy
-  push:
-
-  pull_request:
-
-  workflow_dispatch:
-    inputs:
-      logLevel:
-        description: 'Log level'
-        required: true
-        default: 'warning'
-      tags:
-        description: 'Tox'
+on: push
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
+    services:
+      pypi_wayback:
+        image: ghcr.io/waleko/pypi-wayback
+        ports:
+          - 8629:8080
     strategy:
       matrix:
         python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "pypy-3.9", "pypy-3.10"]
@@ -35,3 +28,7 @@ jobs:
           pip install tox-gh-actions
       - name: Test with tox
         run: tox
+
+env:
+  PIP_INDEX_URL: http://localhost:8629/2023-11-10
+  UV_INDEX_URL: http://localhost:8629/2023-11-10
